@@ -1,0 +1,257 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TransactionType {
+  IN
+  OUT
+}
+
+enum TransactionChannel {
+  BANK
+  MOBILE_MONEY
+}
+
+enum SyncStatus {
+  RECEIVED
+  ENRICHED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  IN_REVIEW
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum DocumentKind {
+  VAT_RECEIPT
+  INVOICE
+  BANK_SLIP
+  CONTRACT
+  SCAN
+  OTHER
+}
+
+enum DocumentStatus {
+  PENDING
+  CHANGES_REQUESTED
+  APPROVED
+}
+
+enum NotificationType {
+  TASK_ASSIGNED
+  DEADLINE_REMINDER
+  DOCUMENT_REVIEW
+  DOCUMENT_STATUS
+  MEETING_ACTION
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  name         String
+  passwordHash String
+  title        String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assignedTasks        Task[]            @relation("TaskAssignee")
+  createdTasks         Task[]            @relation("TaskCreator")
+  uploadedDocuments    Document[]        @relation("DocUploader")
+  reviewingDocuments   Document[]        @relation("DocReviewer")
+  comments             DocumentComment[]
+  createdMeetings      Meeting[]
+  notifications        Notification[]
+  enrichedTransactions Transaction[]     @relation("TransactionEnricher")
+}
+
+/// Ledger rows are created only by the mobile webhook. Humans enrich category, notes, and documents.
+model Transaction {
+  id                  String             @id @default(uuid()) @db.Uuid
+  externalId          String             @unique
+  amount              Decimal            @db.Decimal(18, 2)
+  currency            String             @db.Char(3)
+  type                TransactionType
+  channel             TransactionChannel
+  occurredAt          DateTime
+  counterparty        String
+  counterpartyAccount String?
+  reference           String?
+  category            String?
+  notes               String?
+  syncStatus          SyncStatus         @default(RECEIVED)
+  rawPayload          Json
+  enrichedAt          DateTime?
+  enrichedById        String?            @db.Uuid
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  enrichedBy   User?             @relation("TransactionEnricher", fields: [enrichedById], references: [id])
+  documents    Document[]
+  taskLinks    TaskTransaction[]
+
+  @@index([occurredAt])
+  @@index([type])
+  @@index([syncStatus])
+  @@index([counterparty])
+}
+
+model Document {
+  id            String         @id @default(uuid()) @db.Uuid
+  title         String
+  fileName      String
+  mimeType      String
+  sizeBytes     Int
+  storageKey    String         @unique
+  bucket        String
+  kind          DocumentKind
+  status        DocumentStatus @default(PENDING)
+  uploaderId    String         @db.Uuid
+  reviewerId    String?        @db.Uuid
+  transactionId String?        @db.Uuid
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  uploader    User              @relation("DocUploader", fields: [uploaderId], references: [id])
+  reviewer    User?             @relation("DocReviewer", fields: [reviewerId], references: [id])
+  transaction Transaction?      @relation(fields: [transactionId], references: [id])
+  comments    DocumentComment[]
+  taskLinks   TaskDocument[]
+
+  @@index([status])
+  @@index([reviewerId])
+  @@index([transactionId])
+  @@index([uploaderId])
+}
+
+/// Document-level discussion only. There is no anchor, quote range, or text highlight.
+model DocumentComment {
+  id         String   @id @default(uuid()) @db.Uuid
+  documentId String   @db.Uuid
+  authorId   String   @db.Uuid
+  body       String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  author   User     @relation(fields: [authorId], references: [id])
+
+  @@index([documentId, createdAt])
+}
+
+model Task {
+  id             String       @id @default(uuid()) @db.Uuid
+  title          String
+  description    String       @default("")
+  status         TaskStatus   @default(TODO)
+  priority       TaskPriority @default(MEDIUM)
+  deadline       DateTime?
+  assigneeId     String?      @db.Uuid
+  createdById    String       @db.Uuid
+  locationLat    Decimal?     @db.Decimal(9, 6)
+  locationLng    Decimal?     @db.Decimal(9, 6)
+  locationLabel  String?
+  mapsUrl        String?
+  meetingPointId String?      @unique @db.Uuid
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  assignee     User?             @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  createdBy    User              @relation("TaskCreator", fields: [createdById], references: [id])
+  meetingPoint MeetingPoint?     @relation(fields: [meetingPointId], references: [id])
+  documents    TaskDocument[]
+  transactions TaskTransaction[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([assigneeId])
+  @@index([deadline])
+}
+
+model TaskDocument {
+  taskId     String   @db.Uuid
+  documentId String   @db.Uuid
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, documentId])
+}
+
+model TaskTransaction {
+  taskId        String      @db.Uuid
+  transactionId String      @db.Uuid
+  task          Task        @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, transactionId])
+}
+
+model Meeting {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  heldAt      DateTime
+  summary     String   @default("")
+  createdById String   @db.Uuid
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User           @relation(fields: [createdById], references: [id])
+  points    MeetingPoint[]
+
+  @@index([heldAt])
+}
+
+model MeetingPoint {
+  id        String   @id @default(uuid()) @db.Uuid
+  meetingId String   @db.Uuid
+  body      String
+  position  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  meeting Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  task    Task?
+
+  @@index([meetingId, position])
+}
+
+model Milestone {
+  id          String   @id @default(uuid()) @db.Uuid
+  title       String
+  occursAt    DateTime
+  description String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([occursAt])
+}
+
+model Notification {
+  id         String           @id @default(uuid()) @db.Uuid
+  userId     String           @db.Uuid
+  type       NotificationType
+  title      String
+  body       String
+  readAt     DateTime?
+  entityType String?
+  entityId   String?
+  createdAt  DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt])
+  @@index([userId, type, entityId])
+}

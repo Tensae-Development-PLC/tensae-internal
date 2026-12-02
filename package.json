@@ -1,0 +1,26 @@
+{
+  "name": "tensae-internal",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c green,cyan \"npm run dev -w @tensae/api\" \"npm run dev -w @tensae/web\"",
+    "dev:api": "npm run dev -w @tensae/api",
+    "dev:web": "npm run dev -w @tensae/web",
+    "typecheck": "npm run typecheck -ws --if-present",
+    "db:generate": "npm run db:generate -w @tensae/api",
+    "db:push": "npm run db:push -w @tensae/api",
+    "db:migrate": "npm run db:migrate -w @tensae/api",
+    "db:seed": "npm run db:seed -w @tensae/api",
+    "webhook:sample": "npm run webhook:sample -w @tensae/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

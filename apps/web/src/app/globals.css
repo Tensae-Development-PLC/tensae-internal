@@ -1,0 +1,244 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --background: #f3f4f6;
+  --foreground: #111827;
+  --sidebar: #e8eaee;
+  --sidebar-foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --surface: #f9fafb;
+  --surface-secondary: #eef0f3;
+  --muted: #e8eaee;
+  --muted-foreground: #6b7280;
+  --border: #e5e7eb;
+  --input: #f9fafb;
+  --primary: #064758;
+  --primary-hover: #043646;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f4f6;
+  --accent: #7cc430;
+  --accent-foreground: #111827;
+  --success: #7cc430;
+  --success-foreground: #3f6b12;
+  --success-muted: #eef6d8;
+  --warning: #b45309;
+  --warning-foreground: #92400e;
+  --warning-muted: #fdf3e3;
+  --destructive: #be123c;
+  --destructive-foreground: #be123c;
+  --destructive-muted: #fdecee;
+  --danger: #e11d48;
+  --danger-foreground: #ffffff;
+  --info: #0369a1;
+  --info-foreground: #075985;
+  --info-muted: #e7f3fb;
+  --overlay: rgba(22, 26, 32, 0.42);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+html.dark {
+  color-scheme: dark;
+  --background: #101416;
+  --foreground: #f3f4f6;
+  --sidebar: #182024;
+  --sidebar-foreground: #f3f4f6;
+  --card: #1b2428;
+  --card-foreground: #f3f4f6;
+  --surface: #243034;
+  --surface-secondary: #141a1c;
+  --muted: #243034;
+  --muted-foreground: #a3a8a6;
+  --border: #2c3a3e;
+  --input: #101416;
+  --primary: #0e6d80;
+  --primary-hover: #1289a0;
+  --primary-foreground: #ffffff;
+  --secondary: #243034;
+  --accent: #7cc430;
+  --accent-foreground: #10210a;
+  --success: #7cc430;
+  --success-foreground: #b6e56a;
+  --success-muted: rgba(124, 196, 48, 0.16);
+  --warning: #fbbf24;
+  --warning-foreground: #fcd34d;
+  --warning-muted: rgba(245, 158, 11, 0.16);
+  --destructive: #fb7185;
+  --destructive-foreground: #fb7185;
+  --destructive-muted: rgba(244, 63, 94, 0.16);
+  --danger: #e11d48;
+  --danger-foreground: #ffffff;
+  --info: #7dd3fc;
+  --info-foreground: #bae6fd;
+  --info-muted: rgba(14, 165, 233, 0.18);
+  --overlay: rgba(6, 8, 10, 0.66);
+}
+
+@layer base {
+  html,
+  :host,
+  body,
+  button,
+  input,
+  select,
+  textarea,
+  table,
+  th,
+  td,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+    font-style: normal;
+    font-synthesis: none;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--background);
+    color: var(--foreground);
+    font-feature-settings: "cv11", "ss01", "tnum";
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: -0.025em;
+  }
+
+  thead th {
+    font-family: inherit;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+  }
+}
+
+.font-mono,
+.tabular-nums {
+  font-family: inherit !important;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+number-flow-react,
+number-flow-react.money-flow {
+  font-family: inherit !important;
+}
+
+number-flow-react.money-in {
+  color: var(--success-foreground);
+}
+
+number-flow-react.money-out {
+  color: var(--destructive-foreground);
+}
+
+number-flow-react.money-flow::part(suffix) {
+  margin-inline-start: 0.15em;
+  font-size: 0.72em;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+}
+
+.brand-gradient {
+  background-image: linear-gradient(120deg, #064758 0%, #1e5aa8 100%);
+  color: #ffffff;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border;
+    border-color: var(--border);
+    background-color: var(--card);
+  }
+
+  .input {
+    @apply w-full rounded-lg border px-3 py-2 text-sm outline-none transition;
+    border-color: var(--border);
+    background-color: var(--input);
+    color: var(--foreground);
+    font-family: inherit;
+  }
+
+  .input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+
+  .input:disabled {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+  }
+
+  .input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .label {
+    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-wider;
+    color: var(--muted-foreground);
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--primary);
+  }
+}
+
+.markdown p + p,
+.markdown ul,
+.markdown ol,
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  margin-top: 0.75rem;
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.markdown p,
+.markdown li {
+  text-wrap: pretty;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+.markdown ul {
+  list-style: disc;
+  padding-left: 1.2rem;
+}
+
+.markdown a {
+  color: var(--success-foreground);
+}
+
+.leaflet-container {
+  z-index: 0;
+  height: 16rem;
+  width: 100%;
+  border-radius: 0.5rem;
+  background: var(--muted);
+  font-family: inherit;
+}

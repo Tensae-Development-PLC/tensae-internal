@@ -1,0 +1,33 @@
+---
+description: Design principles, UI/UX standards, and non-negotiable architectural rules for the Co-Founder Internal Operations Platform.
+globs: *
+alwaysApply: true
+---
+
+# Design Guidelines & Architectural Rules
+
+## 1. Aesthetic & UI Philosophy
+- **Theme:** Modern, sleek, dark-mode native interface inspired by high-end financial and productivity dashboards. Minimalist card layouts, high-contrast typography, and subtle status badges.
+- **Surfaces:** Separate regions with stacked brightness layers (`background` → `sidebar` → `card` → `muted` → `elevated`), not bright hairline borders. Use filled wells and lifted pills instead of outlined boxes.
+- **Styling:** Tailwind CSS with a clean, consistent spacing and color hierarchy.
+
+## 2. Financial Module (Passive Ingestion & Enrichment)
+- **Zero-Friction Rule:** Financial transactions must be ingested passively via automated webhooks from the companion mobile app. 
+- **Human Touchpoint:** Manual interaction is strictly reserved for post-sync enrichment: adding notes, categorizing, and attaching supporting documents (like VAT receipts, invoices, or bank slips).
+
+## 3. Document Management & Review
+- **Review UI:** Always use a dedicated side-by-side review sidebar pattern for document comments and discussion threads.
+- **Restriction:** **Never** implement inline text-highlight commenting on documents.
+
+## 4. Task Management & Field Ops
+- **Location Flexibility:** Tasks requiring physical travel or client visits must support flexible location input: either coordinate-based map pin selection (Latitude/Longitude) or a valid pasted Google Maps link.
+- **Cross-Linking:** Tasks should maintain direct relational references to tied documents and financial transaction records.
+
+## 5. Meeting Minutes & Action Items
+- **Traceability:** Discussion points logged during weekly meetings must support 1-click task generation, maintaining a strict relational link back to the source meeting note.
+
+## 6. Code Safety & Standards
+- **Type Safety:** Strict TypeScript typing is mandatory across both the Next.js frontend and Express backend.
+- **Database Security:** All database queries must use proper parameterization or ORM safety (Prisma/Drizzle) to prevent SQL injection.
+
+- Drop this into your `.cursorrules`, your `design_guideline.mdc`, or your agent prompt whenever you are ready to scaffold the financial dashboard components, and your agent will use Number Flow across every financial display!
